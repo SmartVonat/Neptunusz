@@ -17,6 +17,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.example.neptunusz.MainViewModel
 import com.example.neptunusz.R
 import kotlinx.coroutines.flow.first
@@ -42,6 +45,20 @@ fun WebViewScreen(
     var webView: WebView? by remember { mutableStateOf(null) }
     var canGoBack by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val navigationState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+
+    NavigationBackHandler(
+        state = navigationState,
+        isBackEnabled = true,
+        onBackCompleted = {
+            webView?.let { view ->
+                if (view.canGoBack()) {
+                    view.goBack()
+                }
+                canGoBack = view.canGoBack()
+            }
+        }
+    )
 
     Scaffold(
         topBar = {
@@ -78,6 +95,11 @@ fun WebViewScreen(
                     configureWebView(this)
                     
                     webViewClient = object : WebViewClient() {
+                        override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                            super.doUpdateVisitedHistory(view, url, isReload)
+                            canGoBack = view?.canGoBack() == true
+                        }
+
                         override fun onPageFinished(view: WebView, url: String) {
                             super.onPageFinished(view, url)
                             canGoBack = view.canGoBack()

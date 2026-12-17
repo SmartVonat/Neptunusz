@@ -25,6 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.example.neptunusz.MainViewModel
 import com.example.neptunusz.R
 
@@ -43,6 +46,13 @@ fun SettingsScreen(
     var passVisible by rememberSaveable { mutableStateOf(false) }
     var secretVisible by rememberSaveable { mutableStateOf(false) }
     var is2FaEnabled by rememberSaveable(credentials.totpSecret) { mutableStateOf(credentials.totpSecret.isNotBlank()) }
+    val navigationState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+
+    NavigationBackHandler(
+        state = navigationState,
+        isBackEnabled = true,
+        onBackCompleted = onBack
+    )
 
     Scaffold(
         topBar = {
